@@ -24,14 +24,27 @@ All AI engines sit behind one adapter: **Claude Code, OpenCode, Antigravity CLI,
 
 1. **AI CEO** — high-level task orchestration across offices.
 2. **Unlimited agents** — spawn and manage any number of agents.
-3. **Task approval** — no agent acts without explicit approval.
-4. **Build → test by another agent → my accept** — chained task pipeline.
-5. **2D office** — visual office canvas.
-6. **Kanban** — per-office boards.
-7. **Multiple offices** — isolated workspaces.
-8. **Routines** — scheduled recurring tasks.
-9. **Plugins** — extensible integrations.
-10. **GitHub** — repository and issue integration.
+3. **Chat** — agent-to-user and agent-to-agent chat inside each office.
+4. **Task approval** — no agent acts without explicit approval; nothing is sent without my click.
+5. **Build → test by another agent → my accept** — chained task pipeline.
+6. **2D office** — visual office canvas.
+7. **Kanban** — per-office boards with epics and stories.
+8. **Multiple offices** — isolated workspaces.
+9. **Routines** — scheduled recurring tasks.
+10. **Plugins** — extensible integrations, including a skill editor for custom agent skills.
+11. **GitHub** — repository and issue integration.
+12. **Integrations** — Gmail, Drive, Slack, Telegram, Facebook drafts, terminal.
+13. **PDF reports** — generate reports from office data.
+14. **Auto-update** — automatic app updates.
+
+## Integrations
+
+- **Gmail** — read and send email (send requires my click).
+- **Google Drive** — read and write files.
+- **Slack** — send and receive messages.
+- **Telegram** — send and receive messages.
+- **Facebook drafts** — draft posts for review before publishing.
+- **Terminal** — run commands inside `projectRoot` (approval-gated).
 
 ## Safety Model
 
@@ -282,15 +295,25 @@ CREATE INDEX idx_approvals_status ON approvals(status);
 CREATE INDEX idx_routines_next ON routines(next_run) WHERE enabled = 1;
 ```
 
+## Licensing & Distribution
+
+- **MIT open source** — README.md and CONTRIBUTING.md included.
+- **No secrets or personal data** committed; API keys and tokens live only in the Windows OS keychain.
+- **Original assets only** — all art, icons, and UI are original; nothing copied from external sources.
+- **CI** — type-check, lint, and test pipeline configured for Windows builds.
+- Auto-update supported for the desktop app.
+
 ## Non-Goals
 
 - Multi-user collaboration (this is a personal single-user app).
 - Cloud sync or remote database.
 - Mobile or web build (Windows desktop only).
 - Auto-approval of any agent action.
+- Sending any message, email, push, delete, or payment without an explicit user click.
 
 ## Open Questions (to resolve before code)
 
 - Preferred SQLite driver for Electron (better-sqlite3 vs sql.js vs prisma).
 - Preferred 2D canvas technology (HTML5 Canvas, SVG, or CSS DOM layout) for the office view.
 - Which AI engine should be the default adapter first?
+- Which integration should be implemented first among Gmail, Drive, Slack, Telegram, Facebook drafts, and terminal?
