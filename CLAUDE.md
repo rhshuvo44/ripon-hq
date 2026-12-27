@@ -1,4 +1,4 @@
-# Ripon Web Tech Office
+# Ripon HQ
 
 A Windows desktop app for personal productivity and developer operations. Inspired by the concept of openhq.executesoft.com, with original code and original art.
 

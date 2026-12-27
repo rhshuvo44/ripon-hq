@@ -1,8 +1,8 @@
-# Ripon Web Tech Office — Project Plan
+# Ripon HQ — Project Plan
 
 ## Overview
 
-**Ripon Web Tech Office** is a Windows desktop application for personal productivity and developer operations, inspired by the concept of openhq.executesoft.com, built with original code and original art. It is a single-user "office" where AI agents execute tasks under my approval, across multiple offices, Kanban boards, routines, plugins, and GitHub integration.
+**Ripon HQ** is a Windows desktop application for personal productivity and developer operations, inspired by the concept of openhq.executesoft.com, built with original code and original art. It is a single-user "office" where AI agents execute tasks under my approval, across multiple offices, Kanban boards, routines, plugins, and GitHub integration.
 
 All AI engines sit behind one adapter: **Claude Code, OpenCode, Antigravity CLI, Gemini API, Codex CLI**. The app chains tasks itself through that adapter: build → test by another agent → my accept.
 
