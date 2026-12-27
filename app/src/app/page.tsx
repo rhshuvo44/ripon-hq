@@ -94,7 +94,6 @@ export default function OfficeDashboard() {
           </button>
           <button
             onClick={() => setActiveTab('github')}
-            const
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeTab === 'github' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`}
           >
             <GitBranch size={18} /> গিটহাব ইন্টিগ্রেশন (GitHub)
