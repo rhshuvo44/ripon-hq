@@ -1,0 +1,28 @@
+{
+  "name": "ripon-web-tech-office",
+  "productName": "Ripon Web Tech Office",
+  "version": "0.1.0",
+  "description": "Windows desktop app for personal productivity and developer operations",
+  "main": "electron/main.js",
+  "author": "Ripon Hossain Shuvo",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:electron\" \"npm:dev:web\"",
+    "dev:electron": "electron .",
+    "dev:web": "cd app && npm run dev",
+    "build": "npm run build:web && tsc -p electron/tsconfig.json",
+    "build:web": "cd app && npm run build",
+    "start": "electron .",
+    "typecheck": "tsc --noEmit -p electron/tsconfig.json",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0",
+    "concurrently": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
