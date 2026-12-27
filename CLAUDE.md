@@ -45,10 +45,7 @@ Follow this workflow for every feature:
 1. **Remote** — `https://github.com/rhshuvo44/ripon-hq.git`, default branch `main`.
 2. **Before a feature**, create `feature/<short-name>` from the latest `main`.
 3. **Stacking** — if the previous PR is not merged, tell me and ask before stacking on it.
-4. **Commit after each working step** — use Conventional Commits (e.g. `feat:`, `fix:`, `chore:`). Never commit `.env`, keys, or personal data.
+4. **Commit after each working step** — use Conventional Commits (e.g. `feat:`, `fix:`, `chore:`). Commits and PRs must have no AI attribution; the author must be your configured git user. Never commit `.env`, keys, or personal data.
 5. **Before every push**, run type check, tests, and a secret scan. If any fails, do not push; tell me.
 6. **Push** — push the feature branch automatically (never push to `main`, never force push). Never merge or delete a branch without my approval.
-7. **Pull request** — open a PR describing what changed, how to test, and what is not tested. Never open a PR without my approval. PR descriptions end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
-
-Commit messages end with:
-`Co-Authored-By: Claude Code <noreply@anthropic.com>`
+7. **Pull request** — open a PR describing what changed, how to test, and what is not tested. Never open a PR without my approval.
