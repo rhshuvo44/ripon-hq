@@ -69,5 +69,56 @@ app.on('activate', () => {
   }
 });
 
-// IPC handlers will be registered here as features are implemented
+// Engine adapter status
+let engineAdapterStatus = {
+  claudeCode: { status: '' as string, model: '', lastTest: null as string | null },
+  openCode: { status: 'idle', model: 'OpenCode Standard', lastTest: null as string | null },
+  antigravity: { status: 'idle', model: 'Antigravity v2', lastTest: null as string | null },
+  gemini: { status: 'idle', model: 'Gemini 1.5 Pro', lastTest: null as string | null },
+  codex: { status: 'idle', model: 'OpenAI Codex', lastTest: null as string | null }
+};
+
+let activeTask: { id: string; action: string } | null = null;
+
+let stopRequested: Map<string, boolean> = new Map();
+
+// Ping handler
 ipcMain.handle('ping', async () => 'pong');
+
+// Test Claude Code engine
+ipcMain.handle('engine:test-claude-code', async () => {
+  engineAdapterStatus.claudeCode = {
+    status: 'testing',
+    model: 'Claude 3.5 Sonnet',
+    lastTest: new Date().toISOString()
+  };
+  // Simulate a test that completes in 1-2 seconds
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  engineAdapterStatus.claudeCode = {
+    status: 'active',
+    model: 'Claude 3.5 Sonnet',
+    lastTest: new Date().toISOString()
+  };
+  return { success: true, engine: 'claude-code', model: 'Claude 3.5 Sonnet' };
+});
+
+// Stop active task
+ipcMain.handle('engine:stop', async () => {
+  const taskId = activeTask?.id;
+  if (taskId) {
+    stopRequested.set(taskId, true);
+    activeTask = null;
+  }
+  return { success: true, stopped: taskId !== null };
+});
+
+// Get engine adapter status
+ipcMain.handle('engine:get-status', async () => ({
+  ...engineAdapterStatus
+}));
+
+// Cancel stop request for a task
+ipcMain.handle('engine:cancel-stop', async () => {
+  stopRequested.delete(activeTask?.id ?? '');
+  return { success: true };
+});

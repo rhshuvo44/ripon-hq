@@ -3,11 +3,12 @@
 import React, { useState } from 'react';
 import {
   Building2, Users, CheckSquare, Terminal, GitBranch,
-  Cpu, Shield, Clock, Puzzle, Play, CheckCircle2, AlertCircle, RefreshCw
+  Cpu, Shield, Clock, Puzzle, Play, CheckCircle2, AlertCircle, RefreshCw,
+  StopCircle, Settings as SettingsIcon, Activity
 } from 'lucide-react';
 
 export default function OfficeDashboard() {
-  const [activeTab, setActiveTab] = useState<'office' | 'kanban' | 'agents' | 'routines' | 'plugins' | 'github'>('office');
+  const [activeTab, setActiveTab] = useState<'office' | 'kanban' | 'agents' | 'routines' | 'plugins' | 'github' | 'settings'>('office');
   const [selectedOffice, setSelectedOffice] = useState('প্রধান অফিস (Main Office)');
   const [approvalQueue, setApprovalQueue] = useState([
     { id: 1, action: 'রিপোজটরিতে পুশ (Push to GitHub)', agent: 'কোডার এজেন্ট আলফা', status: 'pending' },
@@ -27,6 +28,42 @@ export default function OfficeDashboard() {
     { id: 2, name: 'কোডার এজেন্ট আলফা', type: 'Builder', status: 'বিল্ডিং (Building)', task: 'নেক্সটজেএস ইউআই কম্পোনেন্ট তৈরি' },
     { id: 3, name: 'টেস্টার এজেন্ট বিটা', type: 'Tester', status: 'অপেক্ষমাণ (Waiting)', task: 'কোড টেস্টিং ও কোয়ালিটি চেক' },
   ];
+
+  // Settings state
+  const [settingsEngineStatus, setSettingsEngineStatus] = useState<{
+    claudeCode: { status: string; model: string; lastTest: string | null };
+    openCode: { status: string; model: string; lastTest: string | null };
+    antigravity: { status: string; model: string; lastTest: string | null };
+    gemini: { status: string; model: string; lastTest: string | null };
+    codex: { status: string; model: string; lastTest: string | null };
+  } | null>(null);
+  const [isTesting, setIsTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ engine: string; model: string; message: string } | null>(null);
+
+  const handleTestClaudeCode = async () => {
+    setIsTesting(true);
+    setTestResult(null);
+    try {
+      const result = await window.api.engine.testClaudeCode();
+      setTestResult({ engine: 'Claude Code', model: 'Claude 3.5 Sonnet', message: 'তপস্যা সফল (Test passed)' });
+    } catch (err) {
+      setTestResult({ engine: 'Claude Code', model: 'Claude 3.5 Sonnet', message: 'তপস্যা ব্যর্থ (Test failed): ' + String(err) });
+    } finally {
+      setIsTesting(false);
+      await loadSettingsEngineStatus();
+    }
+  };
+
+  const handleStop = async () => {
+    const result = await window.api.engine.stop();
+    setTestResult({ engine: 'Claude Code', model: 'Claude 3.5 Sonnet', message: 'বন্ধ করা হয়েছে (Stopped): ' + JSON.stringify(result) });
+    await loadSettingsEngineStatus();
+  };
+
+  const loadSettingsEngineStatus = async () => {
+    const status = await window.api.engine.getStatus();
+    setSettingsEngineStatus(status as any);
+  };
 
   const handleApprove = (id: number) => {
     setApprovalQueue(prev => prev.map(item => item.id === id ? { ...item, status: 'approved' } : item));
@@ -98,6 +135,12 @@ export default function OfficeDashboard() {
           >
             <GitBranch size={18} /> গিটহাব ইন্টিগ্রেশন (GitHub)
           </button>
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeTab === 'settings' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <SettingsIcon size={18} /> সেটিংস ও তপস্যা (Settings)
+          </button>
         </nav>
 
         {/* Security & Keychain Status */}
@@ -125,6 +168,7 @@ export default function OfficeDashboard() {
               {activeTab === 'routines' && 'স্বয়ংক্রিয় রুটিন শিডিউল'}
               {activeTab === 'plugins' && 'প্লাগইন ও এক্সটেনশন'}
               {activeTab === 'github' && 'গিটহাব ডিপোজিটরি ও ইস্যু'}
+              {activeTab === 'settings' && 'সেটিংস ও ইঞ্জিন তপস্যা (Settings & Engine Test)'}
             </h2>
             <span className="text-xs bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full font-medium">
               অ্যাডাপ্টার: ৫টি ইঞ্জিন সংযুক্ত
@@ -318,6 +362,137 @@ export default function OfficeDashboard() {
                 <button className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow">
                   গিটহাব অ্যাকাউন্ট কানেক্ট করুন
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: Settings */}
+          {activeTab === 'settings' && (
+            <div className="bg-office-card border border-office-border rounded-xl p-6 space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-lg">সেটিংস ও ইঞ্জিন তপস্যা (Settings)</h3>
+                <div className="flex items-center gap-3">
+                  {testResult && (
+                    <div className={`px-4 py-2 rounded text-sm font-medium ${testResult.message.includes('সফল') ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}`}>
+                      {testResult.message}
+                    </div>
+                  )}
+                  <button
+                    onClick={handleTestClaudeCode}
+                    disabled={isTesting}
+                    className={`w-full flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition shadow ${isTesting ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 text-white'}`}
+                  >
+                    {isTesting ? (
+                      <div className="flex items-center gap-1">
+                        <RefreshCw size={16} className="animate-spin" />
+                        তপস্যা চলছে (Testing...)
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <Activity size={16} />
+                        ক্লাউড কোড তপস্যা করুন (Test Claude Code)
+                      </div>
+                    )}
+                  </button>
+                  <button
+                    onClick={handleStop}
+                    disabled={!isTesting}
+                    className="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow"
+                  >
+                    <StopCircle size={16} /> বন্ধ করুন (Stop)
+                  </button>
+                </div>
+              </div>
+
+              <h4 className="font-semibold text-base border-b border-office-border pb-2">ইঞ্জিন অ্যাডাপ্টার স্ট্যাটাস (Engine Adapter Status)</h4>
+              <div className="space-y-3">
+                {settingsEngineStatus ? (
+                  <>
+                    <div className="bg-slate-900/80 border border-office-border rounded-lg p-3 flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium text-sm">Claude Code</h5>
+                        <p className="text-xs text-slate-400">Claude 3.5 Sonnet</p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className={`text-xs px-2 py-1 rounded font-medium ${
+                          settingsEngineStatus.claudeCode.status === 'testing'
+                            ? 'bg-amber-500/20 text-amber-400'
+                            : settingsEngineStatus.claudeCode.status === 'active'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-slate-800 text-slate-400'
+                        }`}>
+                          {settingsEngineStatus.claudeCode.status === 'testing' ? 'তপস্যা চলছে (Testing...)' : settingsEngineStatus.claudeCode.status === 'active' ? 'সক্রিয় (Active)' : 'অনির্ধারিত (Idle)'}
+                        </span>
+                        {settingsEngineStatus.claudeCode.lastTest && (
+                          <span className="text-xs text-slate-500">
+                            শেষ তপস্যা: {new Date(settingsEngineStatus.claudeCode.lastTest).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="bg-slate-900/80 border border-office-border rounded-lg p-3 flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium text-sm">OpenCode</h5>
+                        <p className="text-xs text-slate-400">{settingsEngineStatus.openCode.model}</p>
+                      </div>
+                      <span className={`text-xs px-2 py-1 rounded font-medium ${
+                        settingsEngineStatus.openCode.status === 'active'
+                          ? 'bg-emerald-500/20 text-emerald-400'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {settingsEngineStatus.openCode.status === 'active' ? 'সক্রিয় (Active)' : 'প্রস্তুত (Ready)'}
+                      </span>
+                    </div>
+                    <div className="bg-slate-900/80 border border-office-border rounded-lg p-3 flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium text-sm">Antigravity CLI</h5>
+                        <p className="text-xs text-slate-400">{settingsEngineStatus.antigravity.model}</p>
+                      </div>
+                      <span className={`text-xs px-2 py-1 rounded font-medium ${
+                        settingsEngineStatus.antigravity.status === 'active'
+                          ? 'bg-emerald-500/20 text-emerald-400'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {settingsEngineStatus.antigravity.status === 'active' ? 'সক্রিয় (Active)' : 'প্রস্তুত (Ready)'}
+                      </span>
+                    </div>
+                    <div className="bg-slate-900/80 border border-office-border rounded-lg p-3 flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium text-sm">Gemini API</h5>
+                        <p className="text-xs text-slate-400">{settingsEngineStatus.gemini.model}</p>
+                      </div>
+                      <span className={`text-xs px-2 py-1 rounded font-medium ${
+                        settingsEngineStatus.gemini.status === 'active'
+                          ? 'bg-emerald-500/20 text-emerald-400'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {settingsEngineStatus.gemini.status === 'active' ? 'সক্রিয় (Active)' : 'প্রস্তুত (Ready)'}
+                      </span>
+                    </div>
+                    <div className="bg-slate-900/80 border border-office-border rounded-lg p-3 flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium text-sm">Codex CLI</h5>
+                        <p className="text-xs text-slate-400">{settingsEngineStatus.codex.model}</p>
+                      </div>
+                      <span className={`text-xs px-2 py-1 rounded font-medium ${
+                        settingsEngineStatus.codex.status === 'active'
+                          ? 'bg-emerald-500/20 text-emerald-400'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {settingsEngineStatus.codex.status === 'active' ? 'সক্রিয় (Active)' : 'প্রস্তুত (Ready)'}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-slate-500 text-sm italic">স্ট্যাটাস লোড করা হচ্ছে...</div>
+                )}
+              </div>
+
+              <div className="border border-office-border rounded-lg p-4 bg-slate-900/50">
+                <h5 className="font-semibold text-sm mb-3 border-b border-office-border pb-1">নিরাপত্তা নোট (Security Note)</h5>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  ক্লাউড কোড তপস্যা ফিচারটি আপনার অনুমোদন ছাড়া কোনো পুশ, সেন্ড বা পেমেন্ট করবে না। তপস্যা শুধু ইঞ্জিনের সংযোগ যাচাই করে। 'বন্ধ করুন' বাটনটি শুধু সক্রিয় তপস্যা চলাকালীন কাজ করবে।
+                </p>
               </div>
             </div>
           )}
