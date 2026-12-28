@@ -62,6 +62,8 @@ export function getDatabase(): Database.Database {
       type TEXT NOT NULL DEFAULT 'general',
       status TEXT NOT NULL DEFAULT 'idle',
       capabilities_json TEXT DEFAULT '[]',
+      x INTEGER DEFAULT 0,
+      y INTEGER DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (office_id) REFERENCES offices(id) ON DELETE CASCADE
     );

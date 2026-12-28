@@ -15,6 +15,16 @@ const api = {
       ipcRenderer.invoke('engine:cancel-stop', data),
   },
 
+  // Offices
+  office: {
+    list: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('office:list', data),
+    create: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('office:create', data),
+    delete: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('office:delete', data),
+  },
+
   // Agents
   agent: {
     list: <T = unknown>(data?: unknown): Promise<T> =>

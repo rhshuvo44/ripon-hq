@@ -203,12 +203,25 @@ export default function OfficeDashboard() {
     }
   }, []);
 
+// ---------- Offices ----------
+  const [offices, setOffices] = useState<any[]>([]);
+
+  const loadOffices = useCallback(async () => {
+    try {
+      const data = await window.api.office.list();
+      setOffices(data as any[]);
+    } catch (err) {
+      console.error('Offices load failed', err);
+    }
+  }, []);
+
   useEffect(() => {
     loadAgents();
     loadTasks();
     loadExecutions();
     loadApprovals();
-  }, [loadAgents, loadTasks, loadExecutions, loadApprovals]);
+    loadOffices();
+  }, [loadAgents, loadTasks, loadExecutions, loadApprovals, loadOffices]);
 
   // ---------- Settings engine handlers ----------
   const handleTestClaudeCode = async () => {
