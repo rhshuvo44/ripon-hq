@@ -1,4 +1,4 @@
-# Ripon Web Tech Office
+# Ripon HQ
 
 A Windows desktop app for personal productivity and developer operations. Inspired by the concept of openhq.executesoft.com, with original code and original art.
 
@@ -38,9 +38,14 @@ The app chains tasks itself through this adapter: **build → test by another ag
 - Bangla (Bengali) UI is required throughout — Unicode-correct, normalized, with appropriate Bangla typography.
 - Original code and original art only — no copied assets from openhq.executesoft.com or other sources.
 
-## Git / PR Attribution
+## Git Workflow (applies to work on this repo, not to agents inside the app)
 
-- End git commit messages with:
-  `Co-Authored-By: Claude Code <noreply@anthropic.com>`
-- End pull request descriptions with:
-  `🤖 Generated with [Claude Code](https://claude.com/claude-code)`
+Follow this workflow for every feature:
+
+1. **Remote** — `https://github.com/rhshuvo44/ripon-hq.git`, default branch `main`.
+2. **Before a feature**, create `feature/<short-name>` from the latest `main`.
+3. **Stacking** — if the previous PR is not merged, tell me and ask before stacking on it.
+4. **Commit after each working step** — use Conventional Commits (e.g. `feat:`, `fix:`, `chore:`). Commits and PRs must have no AI attribution; the author must be your configured git user. Never commit `.env`, keys, or personal data.
+5. **Before every push**, run type check, tests, and a secret scan. If any fails, do not push; tell me.
+6. **Push** — push the feature branch automatically (never push to `main`, never force push). Never merge or delete a branch without my approval.
+7. **Pull request** — open a PR describing what changed, how to test, and what is not tested. Never open a PR without my approval.
