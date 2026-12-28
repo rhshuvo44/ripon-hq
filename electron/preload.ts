@@ -15,6 +15,50 @@ const api = {
       ipcRenderer.invoke('engine:cancel-stop', data),
   },
 
+  // Agents
+  agent: {
+    list: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('agent:list', data),
+    create: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('agent:create', data),
+    updateStatus: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('agent:update-status', data),
+  },
+
+  // Tasks
+  task: {
+    list: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('task:list', data),
+    create: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('task:create', data),
+    updateStatus: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('task:update-status', data),
+  },
+
+  // Build / task execution chain
+  build: {
+    run: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('build:run', data),
+    execute: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('build:execute', data),
+  },
+
+  // Approval gate
+  approval: {
+    list: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('approval:list', data),
+    approve: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('approval:approve', data),
+    reject: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('approval:reject', data),
+  },
+
+  // Run history
+  runHistory: {
+    list: <T = unknown>(data?: unknown): Promise<T> =>
+      ipcRenderer.invoke('run-history:list', data),
+  },
+
   invoke: <T = unknown>(channel: string, data?: unknown): Promise<T> =>
     ipcRenderer.invoke(channel, data),
 
